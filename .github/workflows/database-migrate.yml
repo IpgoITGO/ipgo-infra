@@ -62,7 +62,7 @@ jobs:
             echo "::error::server_commit_sha must equal the current ipgo-server dev HEAD."
             exit 1
           fi
-      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
         with:
           aws-region: ap-northeast-2
           role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
