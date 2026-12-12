@@ -7,6 +7,10 @@ on:
         description: 배포할 Client 커밋 SHA(40자리)
         required: true
         type: string
+      server_sha:
+        description: 배포할 Server 커밋 SHA(40자리)
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -24,6 +28,7 @@ jobs:
       VERCEL_CLI_VERSION: ${{ vars.VERCEL_CLI_VERSION }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       CLIENT_SHA: ${{ inputs.client_sha }}
+      SERVER_SHA: ${{ inputs.server_sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: 설정값 확인
@@ -38,7 +43,7 @@ jobs:
         with:
           node-version: 24
       - name: 조립
-        run: vercel/assemble.sh "$CLIENT_SHA" "$RUNNER_TEMP/site"
+        run: vercel/assemble.sh "$CLIENT_SHA" "$SERVER_SHA" "$RUNNER_TEMP/site"
       - name: 배포
         working-directory: ${{ runner.temp }}/site
         run: |

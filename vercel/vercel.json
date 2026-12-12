@@ -3,6 +3,7 @@
   "git": {
     "deploymentEnabled": false
   },
+  "regions": ["sin1"],
   "services": {
     "web": {
       "root": "client/",
@@ -27,12 +28,24 @@
           ]
         }
       ]
+    },
+    "server": {
+      "root": "server/",
+      "runtime": "container"
     }
   },
   "rewrites": [
     {
-      "source": "/api/:path*",
-      "destination": "https://ipgo-dev-api.iwhya.kr/api/:path*"
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "server"
+      }
+    },
+    {
+      "source": "/actuator/health",
+      "destination": {
+        "service": "server"
+      }
     },
     {
       "source": "/(.*)",
