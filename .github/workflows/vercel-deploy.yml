@@ -1,0 +1,46 @@
+name: Vercel single project deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      client_sha:
+        description: 배포할 Client 커밋 SHA(40자리)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vercel-single-project
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_CLI_VERSION: ${{ vars.VERCEL_CLI_VERSION }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      CLIENT_SHA: ${{ inputs.client_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: 설정값 확인
+        run: |
+          for name in VERCEL_ORG_ID VERCEL_PROJECT_ID VERCEL_CLI_VERSION VERCEL_TOKEN; do
+            if [ -z "${!name}" ]; then echo "$name 설정이 없습니다" >&2; exit 1; fi
+          done
+          if ! [[ $VERCEL_CLI_VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "VERCEL_CLI_VERSION은 검토한 정확한 버전이어야 합니다" >&2; exit 1
+          fi
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: 조립
+        run: vercel/assemble.sh "$CLIENT_SHA" "$RUNNER_TEMP/site"
+      - name: 배포
+        working-directory: ${{ runner.temp }}/site
+        run: |
+          npm install --global --no-fund "vercel@${VERCEL_CLI_VERSION}"
+          vercel deploy --prod --yes --token "$VERCEL_TOKEN" | tee "$RUNNER_TEMP/deploy.log"

@@ -49,6 +49,7 @@ terraform/
    └─ identity/        # Spring/FastAPI task role
 docs/
 └─ decisions/          # 변경 이유와 계약 기록
+vercel/                # Vercel 단일 프로젝트 조립·배포 (vercel/README.md)
 ```
 
 ## 사전 요구 사항
